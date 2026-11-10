@@ -9,7 +9,7 @@ from unittest.mock import patch
 # Add scripts directory to path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from output_utils import _format_price_change, render_search_text
+from output_utils import _format_price_change
 from used_market_watch import _ensure_utf8_stdout, _summarize, main
 
 

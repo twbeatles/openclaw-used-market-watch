@@ -8,7 +8,7 @@ import time
 from typing import Any
 
 from market_client import search_markets
-from message_templates import get_template_manager, render_seller_message
+from message_templates import get_template_manager
 from models import MARKET_LABELS
 from output_utils import (
     render_integration_plan,

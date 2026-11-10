@@ -6,7 +6,7 @@ from pathlib import Path
 # Add scripts directory to path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from message_templates import MessageTemplateManager, get_template_manager, render_seller_message
+from message_templates import get_template_manager, render_seller_message
 
 
 def test_template_list():
