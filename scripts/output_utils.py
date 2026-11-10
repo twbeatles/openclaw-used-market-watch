@@ -5,7 +5,6 @@ from typing import Any
 from models import MARKET_LABELS
 from price_utils import format_price_kr
 
-
 EVENT_LABELS = {
     "new_listing": "신규 매물",
     "price_drop": "가격하락",

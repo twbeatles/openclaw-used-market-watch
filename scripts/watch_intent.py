@@ -5,7 +5,6 @@ from typing import Any
 
 from query_parser import parse_search_intent
 
-
 SCRIPT_PATH = "skills/used-market-watch/scripts/used_market_watch.py"
 
 

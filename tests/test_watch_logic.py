@@ -1,10 +1,18 @@
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from output_utils import render_integration_plan, render_watch_plan
-from used_market_watch import _event_counts, _get_previous_seen, _last_seen_key, _make_alert, _store_last_seen, _summarize, _tag_counts
+from used_market_watch import (
+    _event_counts,
+    _get_previous_seen,
+    _last_seen_key,
+    _make_alert,
+    _store_last_seen,
+    _summarize,
+    _tag_counts,
+)
 
 
 def test_summarize_by_market():

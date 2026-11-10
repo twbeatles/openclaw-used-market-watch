@@ -6,7 +6,7 @@ from pathlib import Path
 # Add scripts directory to path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from auto_tagger import auto_tag, auto_tag_names, AutoTagger
+from auto_tagger import AutoTagger, auto_tag, auto_tag_names
 
 
 def test_auto_tag_basic():
