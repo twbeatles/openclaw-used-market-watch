@@ -31,7 +31,9 @@ def _args(name_or_id: str | None = None):
     return argparse.Namespace(name_or_id=name_or_id, alerts_only=False, json=True)
 
 
-def test_watch_check_keeps_same_listing_scoped_per_rule_and_emits_price_drop_on_second_pass(monkeypatch, capsys):
+def test_watch_check_keeps_same_listing_scoped_per_rule_and_emits_price_drop_on_second_pass(
+    monkeypatch, capsys
+):
     state = {
         "rules": [
             {
@@ -59,45 +61,73 @@ def test_watch_check_keeps_same_listing_scoped_per_rule_and_emits_price_drop_on_
     saved_states: list[dict] = []
     clock = Clock()
     listings = [
-        [{
-            "market": "danggeun",
-            "article_key": "danggeun:1",
-            "title": "아이폰 15 프로",
-            "price_text": "1,000,000원",
-            "price_numeric": 1000000,
-            "link": "https://example.com/1",
-        }],
-        [{
-            "market": "danggeun",
-            "article_key": "danggeun:1",
-            "title": "아이폰 15 프로",
-            "price_text": "1,000,000원",
-            "price_numeric": 1000000,
-            "link": "https://example.com/1",
-        }],
-        [{
-            "market": "danggeun",
-            "article_key": "danggeun:1",
-            "title": "아이폰 15 프로",
-            "price_text": "1,000,000원",
-            "price_numeric": 1000000,
-            "link": "https://example.com/1",
-        }],
-        [{
-            "market": "danggeun",
-            "article_key": "danggeun:1",
-            "title": "아이폰 15 프로",
-            "price_text": "900,000원",
-            "price_numeric": 900000,
-            "link": "https://example.com/1",
-        }],
+        [
+            {
+                "market": "danggeun",
+                "article_key": "danggeun:1",
+                "title": "아이폰 15 프로",
+                "price_text": "1,000,000원",
+                "price_numeric": 1000000,
+                "link": "https://example.com/1",
+            }
+        ],
+        [
+            {
+                "market": "danggeun",
+                "article_key": "danggeun:1",
+                "title": "아이폰 15 프로",
+                "price_text": "1,000,000원",
+                "price_numeric": 1000000,
+                "link": "https://example.com/1",
+            }
+        ],
+        [
+            {
+                "market": "danggeun",
+                "article_key": "danggeun:1",
+                "title": "아이폰 15 프로",
+                "price_text": "1,000,000원",
+                "price_numeric": 1000000,
+                "link": "https://example.com/1",
+            }
+        ],
+        [
+            {
+                "market": "danggeun",
+                "article_key": "danggeun:1",
+                "title": "아이폰 15 프로",
+                "price_text": "900,000원",
+                "price_numeric": 900000,
+                "link": "https://example.com/1",
+            }
+        ],
     ]
 
     monkeypatch.setattr(umw, "load_state", lambda: state)
-    monkeypatch.setattr(umw, "load_config", lambda: {"first_run_skip_notifications": False, "notification_window": {"enabled": False, "start_hour": 8, "end_hour": 23}, "blocked_sellers": []})
-    monkeypatch.setattr(umw, "save_state", lambda payload: saved_states.append(payload.copy()))
-    monkeypatch.setattr(umw, "parse_search_intent", lambda query, limit: type("Intent", (), {"min_price": None, "max_price": None})())
-    monkeypatch.setattr(umw, "search_markets", lambda intent: [DummyItem(row) for row in listings.pop(0)])
+    monkeypatch.setattr(
+        umw,
+        "load_config",
+        lambda: {
+            "first_run_skip_notifications": False,
+            "notification_window": {"enabled": False, "start_hour": 8, "end_hour": 23},
+            "blocked_sellers": [],
+        },
+    )
+    monkeypatch.setattr(
+        umw, "save_state", lambda payload: saved_states.append(payload.copy())
+    )
+    monkeypatch.setattr(
+        umw,
+        "parse_search_intent",
+        lambda query, limit: type(
+            "Intent", (), {"min_price": None, "max_price": None}
+        )(),
+    )
+    monkeypatch.setattr(
+        umw,
+        "search_markets",
+        lambda intent: [DummyItem(row) for row in listings.pop(0)],
+    )
     monkeypatch.setattr(umw.time, "time", clock)
 
     assert umw.cmd_watch_check(_args()) == 0
@@ -112,12 +142,24 @@ def test_watch_check_keeps_same_listing_scoped_per_rule_and_emits_price_drop_on_
     assert '"price_drop"' in second
     assert state["events"][-1]["rule_id"] == "rule-drop"
 
-    assert umw._get_previous_seen(state["last_seen"], state["rules"][0], "danggeun:1")["price_numeric"] == 1000000
-    assert umw._get_previous_seen(state["last_seen"], state["rules"][1], "danggeun:1")["price_numeric"] == 900000
+    assert (
+        umw._get_previous_seen(state["last_seen"], state["rules"][0], "danggeun:1")[
+            "price_numeric"
+        ]
+        == 1000000
+    )
+    assert (
+        umw._get_previous_seen(state["last_seen"], state["rules"][1], "danggeun:1")[
+            "price_numeric"
+        ]
+        == 900000
+    )
     assert len(saved_states) == 2
 
 
-def test_watch_check_dedupes_duplicate_listing_rows_within_same_run(monkeypatch, capsys):
+def test_watch_check_dedupes_duplicate_listing_rows_within_same_run(
+    monkeypatch, capsys
+):
     state = {
         "rules": [
             {
@@ -136,29 +178,47 @@ def test_watch_check_dedupes_duplicate_listing_rows_within_same_run(monkeypatch,
     clock = Clock()
 
     monkeypatch.setattr(umw, "load_state", lambda: state)
-    monkeypatch.setattr(umw, "load_config", lambda: {"first_run_skip_notifications": False, "notification_window": {"enabled": False, "start_hour": 8, "end_hour": 23}, "blocked_sellers": []})
+    monkeypatch.setattr(
+        umw,
+        "load_config",
+        lambda: {
+            "first_run_skip_notifications": False,
+            "notification_window": {"enabled": False, "start_hour": 8, "end_hour": 23},
+            "blocked_sellers": [],
+        },
+    )
     monkeypatch.setattr(umw, "save_state", lambda payload: None)
-    monkeypatch.setattr(umw, "parse_search_intent", lambda query, limit: type("Intent", (), {"min_price": None, "max_price": None})())
+    monkeypatch.setattr(
+        umw,
+        "parse_search_intent",
+        lambda query, limit: type(
+            "Intent", (), {"min_price": None, "max_price": None}
+        )(),
+    )
     monkeypatch.setattr(
         umw,
         "search_markets",
         lambda intent: [
-            DummyItem({
-                "market": "bunjang",
-                "article_key": "bunjang:55",
-                "title": "플스5 디지털",
-                "price_text": "450,000원",
-                "price_numeric": 450000,
-                "link": "https://example.com/55",
-            }),
-            DummyItem({
-                "market": "bunjang",
-                "article_key": "bunjang:55",
-                "title": "플스5 디지털",
-                "price_text": "450,000원",
-                "price_numeric": 450000,
-                "link": "https://example.com/55",
-            }),
+            DummyItem(
+                {
+                    "market": "bunjang",
+                    "article_key": "bunjang:55",
+                    "title": "플스5 디지털",
+                    "price_text": "450,000원",
+                    "price_numeric": 450000,
+                    "link": "https://example.com/55",
+                }
+            ),
+            DummyItem(
+                {
+                    "market": "bunjang",
+                    "article_key": "bunjang:55",
+                    "title": "플스5 디지털",
+                    "price_text": "450,000원",
+                    "price_numeric": 450000,
+                    "link": "https://example.com/55",
+                }
+            ),
         ],
     )
     monkeypatch.setattr(umw.time, "time", clock)
@@ -189,21 +249,39 @@ def test_watch_check_skips_first_run_notifications_as_baseline(monkeypatch, caps
     clock = Clock()
 
     monkeypatch.setattr(umw, "load_state", lambda: state)
-    monkeypatch.setattr(umw, "load_config", lambda: {"first_run_skip_notifications": True, "notification_window": {"enabled": False, "start_hour": 8, "end_hour": 23}, "blocked_sellers": []})
+    monkeypatch.setattr(
+        umw,
+        "load_config",
+        lambda: {
+            "first_run_skip_notifications": True,
+            "notification_window": {"enabled": False, "start_hour": 8, "end_hour": 23},
+            "blocked_sellers": [],
+        },
+    )
     monkeypatch.setattr(umw, "save_state", lambda payload: None)
-    monkeypatch.setattr(umw, "parse_search_intent", lambda query, limit: type("Intent", (), {"min_price": None, "max_price": None})())
+    monkeypatch.setattr(
+        umw,
+        "parse_search_intent",
+        lambda query, limit: type(
+            "Intent", (), {"min_price": None, "max_price": None}
+        )(),
+    )
     monkeypatch.setattr(
         umw,
         "search_markets",
-        lambda intent: [DummyItem({
-            "market": "danggeun",
-            "article_key": "danggeun:1",
-            "title": "아이폰 15 프로",
-            "price_text": "1,000,000원",
-            "price_numeric": 1000000,
-            "link": "https://example.com/1",
-            "tags": ["급처"],
-        })],
+        lambda intent: [
+            DummyItem(
+                {
+                    "market": "danggeun",
+                    "article_key": "danggeun:1",
+                    "title": "아이폰 15 프로",
+                    "price_text": "1,000,000원",
+                    "price_numeric": 1000000,
+                    "link": "https://example.com/1",
+                    "tags": ["급처"],
+                }
+            )
+        ],
     )
     monkeypatch.setattr(umw.time, "time", clock)
 
@@ -235,21 +313,39 @@ def test_watch_check_applies_blocked_seller_filter(monkeypatch, capsys):
     clock = Clock()
 
     monkeypatch.setattr(umw, "load_state", lambda: state)
-    monkeypatch.setattr(umw, "load_config", lambda: {"first_run_skip_notifications": True, "notification_window": {"enabled": False, "start_hour": 8, "end_hour": 23}, "blocked_sellers": ["업자계정"]})
+    monkeypatch.setattr(
+        umw,
+        "load_config",
+        lambda: {
+            "first_run_skip_notifications": True,
+            "notification_window": {"enabled": False, "start_hour": 8, "end_hour": 23},
+            "blocked_sellers": ["업자계정"],
+        },
+    )
     monkeypatch.setattr(umw, "save_state", lambda payload: None)
-    monkeypatch.setattr(umw, "parse_search_intent", lambda query, limit: type("Intent", (), {"min_price": None, "max_price": None})())
+    monkeypatch.setattr(
+        umw,
+        "parse_search_intent",
+        lambda query, limit: type(
+            "Intent", (), {"min_price": None, "max_price": None}
+        )(),
+    )
     monkeypatch.setattr(
         umw,
         "search_markets",
-        lambda intent: [DummyItem({
-            "market": "bunjang",
-            "article_key": "bunjang:9",
-            "title": "플스5 급처",
-            "price_text": "450,000원",
-            "price_numeric": 450000,
-            "link": "https://example.com/9",
-            "seller": "업자계정",
-        })],
+        lambda intent: [
+            DummyItem(
+                {
+                    "market": "bunjang",
+                    "article_key": "bunjang:9",
+                    "title": "플스5 급처",
+                    "price_text": "450,000원",
+                    "price_numeric": 450000,
+                    "link": "https://example.com/9",
+                    "seller": "업자계정",
+                }
+            )
+        ],
     )
     monkeypatch.setattr(umw.time, "time", clock)
 

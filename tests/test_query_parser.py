@@ -7,7 +7,9 @@ from query_parser import parse_search_intent
 
 
 def test_parse_markets_and_excludes():
-    intent = parse_search_intent("당근 번장에서 아이폰 15 프로 max 120만원 이하 -깨짐 제외: 고장")
+    intent = parse_search_intent(
+        "당근 번장에서 아이폰 15 프로 max 120만원 이하 -깨짐 제외: 고장"
+    )
     assert "danggeun" in intent.markets
     assert "bunjang" in intent.markets
     assert "깨짐" in intent.exclude_terms

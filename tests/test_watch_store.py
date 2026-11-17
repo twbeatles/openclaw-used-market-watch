@@ -21,8 +21,15 @@ def test_upsert_rule_creates_then_updates_existing_name():
             "enabled": True,
             "delivery_mode": "alert",
             "action": "watch",
-            "schedule": {"kind": "interval", "every_hours": 1, "label": "1시간마다", "cron": "0 */1 * * *"},
-            "plan_hints": {"cron_example": '0 */1 * * * python skills/used-market-watch/scripts/used_market_watch.py watch-check "아이폰 감시" --alerts-only --json'},
+            "schedule": {
+                "kind": "interval",
+                "every_hours": 1,
+                "label": "1시간마다",
+                "cron": "0 */1 * * *",
+            },
+            "plan_hints": {
+                "cron_example": '0 */1 * * * python skills/used-market-watch/scripts/used_market_watch.py watch-check "아이폰 감시" --alerts-only --json'
+            },
         },
     )
     assert is_created is True
@@ -40,8 +47,16 @@ def test_upsert_rule_creates_then_updates_existing_name():
             "enabled": False,
             "delivery_mode": "briefing",
             "action": "brief",
-            "schedule": {"kind": "daily", "hour": 8, "minute": 0, "label": "매일 08:00", "cron": "0 8 * * *"},
-            "plan_hints": {"cron_example": '0 8 * * * python skills/used-market-watch/scripts/used_market_watch.py watch-check "아이폰 감시" --json'},
+            "schedule": {
+                "kind": "daily",
+                "hour": 8,
+                "minute": 0,
+                "label": "매일 08:00",
+                "cron": "0 8 * * *",
+            },
+            "plan_hints": {
+                "cron_example": '0 8 * * * python skills/used-market-watch/scripts/used_market_watch.py watch-check "아이폰 감시" --json'
+            },
         },
     )
     assert is_created is False
@@ -75,11 +90,13 @@ def test_enable_disable_and_remove_rule():
 
 
 def test_normalize_config_keeps_window_and_blocked_sellers_clean():
-    config = _normalize_config({
-        "first_run_skip_notifications": False,
-        "notification_window": {"enabled": True, "start_hour": 9, "end_hour": 22},
-        "blocked_sellers": [" 업자1 ", "", "업자2"],
-    })
+    config = _normalize_config(
+        {
+            "first_run_skip_notifications": False,
+            "notification_window": {"enabled": True, "start_hour": 9, "end_hour": 22},
+            "blocked_sellers": [" 업자1 ", "", "업자2"],
+        }
+    )
     assert config["first_run_skip_notifications"] is False
     assert config["notification_window"]["start_hour"] == 9
     assert config["blocked_sellers"] == ["업자1", "업자2"]

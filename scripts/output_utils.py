@@ -11,10 +11,20 @@ EVENT_LABELS = {
 }
 
 
-def _format_price_change(prev_price_text: str | None, current_price_text: str | None, prev_numeric: int | None = None, curr_numeric: int | None = None) -> str:
+def _format_price_change(
+    prev_price_text: str | None,
+    current_price_text: str | None,
+    prev_numeric: int | None = None,
+    curr_numeric: int | None = None,
+) -> str:
     from price_utils import parse_price_kr
-    p_num = prev_numeric if prev_numeric is not None else parse_price_kr(prev_price_text)
-    c_num = curr_numeric if curr_numeric is not None else parse_price_kr(current_price_text)
+
+    p_num = (
+        prev_numeric if prev_numeric is not None else parse_price_kr(prev_price_text)
+    )
+    c_num = (
+        curr_numeric if curr_numeric is not None else parse_price_kr(current_price_text)
+    )
     if p_num and c_num and p_num > c_num:
         diff = p_num - c_num
         pct = (diff / p_num) * 100
@@ -30,7 +40,9 @@ def render_search_text(payload: dict[str, Any]) -> str:
     lines = [f"중고 매물 브리핑: {intent.get('keyword') or intent.get('raw_query')}"]
     filters = []
     if intent.get("markets"):
-        filters.append("마켓=" + ", ".join(MARKET_LABELS.get(m, m) for m in intent["markets"]))
+        filters.append(
+            "마켓=" + ", ".join(MARKET_LABELS.get(m, m) for m in intent["markets"])
+        )
     if intent.get("location"):
         filters.append(f"지역={intent['location']}")
     if intent.get("min_price"):
@@ -44,10 +56,18 @@ def render_search_text(payload: dict[str, Any]) -> str:
     summary = payload.get("summary") or {}
     lines.append(f"- 총 {summary.get('total', 0)}건, 표시 {len(items)}건")
     if summary.get("avg_price"):
-        med = f", 중위 {format_price_kr(summary['median_price'])}" if summary.get("median_price") else ""
-        lines.append(f"- 전체 시세: 최저 {format_price_kr(summary.get('min_price'))}, 평균 {format_price_kr(summary['avg_price'])}{med}, 최고 {format_price_kr(summary.get('max_price'))}")
+        med = (
+            f", 중위 {format_price_kr(summary['median_price'])}"
+            if summary.get("median_price")
+            else ""
+        )
+        lines.append(
+            f"- 전체 시세: 최저 {format_price_kr(summary.get('min_price'))}, 평균 {format_price_kr(summary['avg_price'])}{med}, 최고 {format_price_kr(summary.get('max_price'))}"
+        )
     for market, row in (summary.get("by_market") or {}).items():
-        lines.append(f"- {MARKET_LABELS.get(market, market)}: {row.get('count', 0)}건, 최저 {format_price_kr(row.get('min_price'))}, 최고 {format_price_kr(row.get('max_price'))}")
+        lines.append(
+            f"- {MARKET_LABELS.get(market, market)}: {row.get('count', 0)}건, 최저 {format_price_kr(row.get('min_price'))}, 최고 {format_price_kr(row.get('max_price'))}"
+        )
     if not items:
         lines.append("- 조건에 맞는 매물이 없습니다.")
         return "\n".join(lines)
@@ -76,26 +96,43 @@ def render_watch_preview(payload: dict[str, Any]) -> str:
     lines = [f"중고 매물 watch 점검: {payload.get('alert_count', 0)}건 알림"]
     summary = payload.get("summary") or {}
     if summary.get("event_counts"):
-        counts = ", ".join(f"{EVENT_LABELS.get(k, k)}={v}" for k, v in summary["event_counts"].items())
+        counts = ", ".join(
+            f"{EVENT_LABELS.get(k, k)}={v}" for k, v in summary["event_counts"].items()
+        )
         lines.append(f"- 이벤트 요약: {counts}")
     if summary.get("suppressed_count"):
         lines.append(f"- 억제된 알림: {summary['suppressed_count']}건")
     for row in payload.get("alerts") or []:
         rule = row.get("rule") or {}
-        schedule = ((rule.get("schedule") or {}).get("label") or "수동")
+        schedule = (rule.get("schedule") or {}).get("label") or "수동"
         mode_label = "브리핑" if rule.get("delivery_mode") == "briefing" else "알림"
-        lines.append(f"- {rule.get('name')}: {row.get('matched_count', 0)}건 / {mode_label} / {schedule}")
+        lines.append(
+            f"- {rule.get('name')}: {row.get('matched_count', 0)}건 / {mode_label} / {schedule}"
+        )
         if row.get("suppressed_count"):
             lines.append(f"  · 억제: {row['suppressed_count']}건")
         for match in (row.get("matched") or [])[:5]:
-            badges = [EVENT_LABELS.get(match.get("event_type"), match.get("event_type"))]
-            if match.get("event_type") == "price_drop" and match.get("previous_price_text"):
-                badges.append(_format_price_change(match["previous_price_text"], match.get("price_text"), match.get("previous_price_numeric"), match.get("price_numeric")))
+            badges = [
+                EVENT_LABELS.get(match.get("event_type"), match.get("event_type"))
+            ]
+            if match.get("event_type") == "price_drop" and match.get(
+                "previous_price_text"
+            ):
+                badges.append(
+                    _format_price_change(
+                        match["previous_price_text"],
+                        match.get("price_text"),
+                        match.get("previous_price_numeric"),
+                        match.get("price_numeric"),
+                    )
+                )
             elif match.get("previous_price_text"):
                 badges.append(f"이전 {match['previous_price_text']}")
             if match.get("suppressed_reason"):
                 badges.append(match["suppressed_reason"])
-            lines.append(f"  · [{MARKET_LABELS.get(match.get('market'), match.get('market'))}] {match.get('title')} / {match.get('price_text')} ({', '.join([b for b in badges if b])})")
+            lines.append(
+                f"  · [{MARKET_LABELS.get(match.get('market'), match.get('market'))}] {match.get('title')} / {match.get('price_text')} ({', '.join([b for b in badges if b])})"
+            )
             if match.get("link"):
                 lines.append(f"    - {match['link']}")
     return "\n".join(lines)
@@ -126,7 +163,9 @@ def render_watch_plan(payload: dict[str, Any]) -> str:
     elif schedule.get("cron"):
         lines.append(f"- cron: {schedule['cron']}")
     if intent.get("markets"):
-        lines.append("- 마켓: " + ", ".join(MARKET_LABELS.get(m, m) for m in intent["markets"]))
+        lines.append(
+            "- 마켓: " + ", ".join(MARKET_LABELS.get(m, m) for m in intent["markets"])
+        )
     if intent.get("location"):
         lines.append(f"- 지역: {intent['location']}")
     if intent.get("min_price"):
@@ -144,7 +183,9 @@ def render_watch_list(state: dict[str, Any]) -> str:
         return "등록된 watch rule이 없습니다."
     event_counts: dict[str, int] = {}
     for event in state.get("events") or []:
-        event_counts[event.get("rule_id")] = event_counts.get(event.get("rule_id"), 0) + 1
+        event_counts[event.get("rule_id")] = (
+            event_counts.get(event.get("rule_id"), 0) + 1
+        )
     lines = [f"등록된 watch rule {len(rules)}개"]
     for rule in rules:
         modes = []
@@ -152,10 +193,12 @@ def render_watch_list(state: dict[str, Any]) -> str:
             modes.append("신규")
         if rule.get("notify_on_price_drop"):
             modes.append("가격하락")
-        schedule_label = ((rule.get("schedule") or {}).get("label") or "수동")
+        schedule_label = (rule.get("schedule") or {}).get("label") or "수동"
         delivery_mode = "브리핑" if rule.get("delivery_mode") == "briefing" else "알림"
         lines.append(f"- {rule['name']} ({rule['id']})")
-        lines.append(f"  · 상태: {'활성' if rule.get('enabled', True) else '비활성'} / 동작: {delivery_mode} / 주기: {schedule_label}")
+        lines.append(
+            f"  · 상태: {'활성' if rule.get('enabled', True) else '비활성'} / 동작: {delivery_mode} / 주기: {schedule_label}"
+        )
         lines.append(f"  · 알림 조건: {', '.join(modes) if modes else '없음'}")
         lines.append(f"  · 쿼리: {rule['query']}")
         if rule.get("min_price"):
@@ -178,7 +221,14 @@ def render_watch_events(payload: dict[str, Any]) -> str:
     for event in events:
         badges = [EVENT_LABELS.get(event.get("event_type"), event.get("event_type"))]
         if event.get("event_type") == "price_drop" and event.get("previous_price_text"):
-            badges.append(_format_price_change(event["previous_price_text"], event.get("price_text"), event.get("previous_price_numeric"), event.get("price_numeric")))
+            badges.append(
+                _format_price_change(
+                    event["previous_price_text"],
+                    event.get("price_text"),
+                    event.get("previous_price_numeric"),
+                    event.get("price_numeric"),
+                )
+            )
         elif event.get("previous_price_text"):
             badges.append(f"이전 {event['previous_price_text']}")
         lines.append(
@@ -206,7 +256,9 @@ def render_integration_plan(payload: dict[str, Any]) -> str:
         lines.append(f"- cron 제안: {cron_payload['expr']}")
     system_event = execution.get("system_event") or {}
     if system_event:
-        lines.append(f"- systemEvent 힌트: {system_event.get('type')} / rule={system_event.get('rule_name')} / mode={system_event.get('delivery_mode')}")
+        lines.append(
+            f"- systemEvent 힌트: {system_event.get('type')} / rule={system_event.get('rule_name')} / mode={system_event.get('delivery_mode')}"
+        )
     lines.append(f"- 운영 요약: {payload.get('operator_summary')}")
     return "\n".join(lines)
 

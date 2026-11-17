@@ -11,6 +11,7 @@ from typing import Mapping, Sequence
 @dataclass
 class MessageTemplate:
     """Template for seller communication with variable substitution."""
+
     id: str
     name: str
     content: str
@@ -22,7 +23,9 @@ class MessageTemplate:
         result = self.content
         for key, value in context.items():
             placeholder = "{" + key + "}"
-            result = result.replace(placeholder, str(value) if value is not None else "")
+            result = result.replace(
+                placeholder, str(value) if value is not None else ""
+            )
         # Remove any leftover unknown placeholders
         result = re.sub(r"\{[^}]+\}", "", result)
         # Collapse multiple blank lines
@@ -115,6 +118,8 @@ def get_template_manager() -> MessageTemplateManager:
     return _default_manager
 
 
-def render_seller_message(template_id_or_name: str, context: Mapping[str, object]) -> str:
+def render_seller_message(
+    template_id_or_name: str, context: Mapping[str, object]
+) -> str:
     """Convenience function to render a seller message."""
     return _default_manager.render(template_id_or_name, context)

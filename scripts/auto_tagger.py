@@ -10,6 +10,7 @@ from typing import Any
 @dataclass
 class TagResult:
     """Result of auto-tagging analysis."""
+
     tag_name: str
     icon: str
     display: str  # e.g. "✨ A급"
@@ -56,7 +57,14 @@ DEFAULT_TAG_RULES: list[dict[str, Any]] = [
     {
         "tag_name": "구성품포함",
         "icon": "🎁",
-        "keywords": ["구성품", "풀구성", "박스포함", "악세사리포함", "케이스포함", "충전기포함"],
+        "keywords": [
+            "구성품",
+            "풀구성",
+            "박스포함",
+            "악세사리포함",
+            "케이스포함",
+            "충전기포함",
+        ],
     },
 ]
 

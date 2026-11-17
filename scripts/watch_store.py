@@ -23,7 +23,10 @@ DEFAULT_CONFIG = {
 def _normalize_rule(rule: dict[str, Any]) -> dict[str, Any]:
     rule.setdefault("delivery_mode", "alert")
     rule.setdefault("action", "watch")
-    rule.setdefault("schedule", {"kind": "manual", "label": "수동 또는 상위 스케줄러 연결 필요", "cron": None})
+    rule.setdefault(
+        "schedule",
+        {"kind": "manual", "label": "수동 또는 상위 스케줄러 연결 필요", "cron": None},
+    )
     rule.setdefault("plan_hints", {})
     rule.setdefault("baseline_established_at", None)
     rule.setdefault("last_snapshot", None)
@@ -38,7 +41,9 @@ def _normalize_config(config: dict[str, Any] | None) -> dict[str, Any]:
         if isinstance(config.get("notification_window"), dict):
             window.update(config["notification_window"])
         payload["notification_window"] = window
-    payload["blocked_sellers"] = [str(x).strip() for x in (payload.get("blocked_sellers") or []) if str(x).strip()]
+    payload["blocked_sellers"] = [
+        str(x).strip() for x in (payload.get("blocked_sellers") or []) if str(x).strip()
+    ]
     return payload
 
 
@@ -52,9 +57,18 @@ def load_state() -> dict[str, Any]:
             data.setdefault("last_seen", {})
             data.setdefault("last_checked_at", None)
             data.setdefault("config", load_config())
-            data["rules"] = [_normalize_rule(rule) for rule in (data.get("rules") or [])]
+            data["rules"] = [
+                _normalize_rule(rule) for rule in (data.get("rules") or [])
+            ]
             return data
-    return {"schema_version": SCHEMA_VERSION, "rules": [], "events": [], "last_seen": {}, "last_checked_at": None, "config": load_config()}
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "rules": [],
+        "events": [],
+        "last_seen": {},
+        "last_checked_at": None,
+        "config": load_config(),
+    }
 
 
 def load_config() -> dict[str, Any]:
@@ -67,15 +81,34 @@ def load_config() -> dict[str, Any]:
 
 def save_config(config: dict[str, Any]) -> None:
     WATCH_CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
-    WATCH_CONFIG_FILE.write_text(json.dumps(_normalize_config(config), ensure_ascii=False, indent=2), encoding="utf-8")
+    WATCH_CONFIG_FILE.write_text(
+        json.dumps(_normalize_config(config), ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
 
 
 def save_state(data: dict[str, Any]) -> None:
     WATCH_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    WATCH_STATE_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    WATCH_STATE_FILE.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
 
-def make_rule(*, name: str, query: str, limit: int, min_price: int | None, max_price: int | None, notify_on_new: bool, notify_on_price_drop: bool, enabled: bool = True, delivery_mode: str = "alert", action: str = "watch", schedule: dict[str, Any] | None = None, plan_hints: dict[str, Any] | None = None) -> dict[str, Any]:
+def make_rule(
+    *,
+    name: str,
+    query: str,
+    limit: int,
+    min_price: int | None,
+    max_price: int | None,
+    notify_on_new: bool,
+    notify_on_price_drop: bool,
+    enabled: bool = True,
+    delivery_mode: str = "alert",
+    action: str = "watch",
+    schedule: dict[str, Any] | None = None,
+    plan_hints: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     now = int(time.time())
     return {
         "id": f"rule-{uuid.uuid4().hex[:10]}",
@@ -89,7 +122,12 @@ def make_rule(*, name: str, query: str, limit: int, min_price: int | None, max_p
         "enabled": bool(enabled),
         "delivery_mode": delivery_mode,
         "action": action,
-        "schedule": schedule or {"kind": "manual", "label": "수동 또는 상위 스케줄러 연결 필요", "cron": None},
+        "schedule": schedule
+        or {
+            "kind": "manual",
+            "label": "수동 또는 상위 스케줄러 연결 필요",
+            "cron": None,
+        },
         "plan_hints": plan_hints or {},
         "baseline_established_at": None,
         "last_snapshot": None,
@@ -105,7 +143,9 @@ def find_rule(state: dict[str, Any], name_or_id: str) -> dict[str, Any] | None:
     return None
 
 
-def upsert_rule(state: dict[str, Any], rule_data: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+def upsert_rule(
+    state: dict[str, Any], rule_data: dict[str, Any]
+) -> tuple[dict[str, Any], bool]:
     now = int(time.time())
     existing = find_rule(state, rule_data["name"])
     if existing:
@@ -118,10 +158,20 @@ def upsert_rule(state: dict[str, Any], rule_data: dict[str, Any]) -> tuple[dict[
                 "notify_on_new": bool(rule_data.get("notify_on_new")),
                 "notify_on_price_drop": bool(rule_data.get("notify_on_price_drop")),
                 "enabled": bool(rule_data.get("enabled", True)),
-                "delivery_mode": rule_data.get("delivery_mode") or existing.get("delivery_mode") or "alert",
+                "delivery_mode": rule_data.get("delivery_mode")
+                or existing.get("delivery_mode")
+                or "alert",
                 "action": rule_data.get("action") or existing.get("action") or "watch",
-                "schedule": rule_data.get("schedule") or existing.get("schedule") or {"kind": "manual", "label": "수동 또는 상위 스케줄러 연결 필요", "cron": None},
-                "plan_hints": rule_data.get("plan_hints") or existing.get("plan_hints") or {},
+                "schedule": rule_data.get("schedule")
+                or existing.get("schedule")
+                or {
+                    "kind": "manual",
+                    "label": "수동 또는 상위 스케줄러 연결 필요",
+                    "cron": None,
+                },
+                "plan_hints": rule_data.get("plan_hints")
+                or existing.get("plan_hints")
+                or {},
                 "baseline_established_at": existing.get("baseline_established_at"),
                 "last_snapshot": existing.get("last_snapshot"),
                 "updated_at": now,
@@ -146,7 +196,9 @@ def upsert_rule(state: dict[str, Any], rule_data: dict[str, Any]) -> tuple[dict[
     return _normalize_rule(rule), True
 
 
-def set_rule_enabled(state: dict[str, Any], name_or_id: str, enabled: bool) -> dict[str, Any] | None:
+def set_rule_enabled(
+    state: dict[str, Any], name_or_id: str, enabled: bool
+) -> dict[str, Any] | None:
     rule = find_rule(state, name_or_id)
     if not rule:
         return None

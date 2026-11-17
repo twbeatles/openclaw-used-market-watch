@@ -43,13 +43,17 @@ def test_format_price_change():
 def test_cli_message_template():
     buf = io.StringIO()
     with patch("sys.stdout", buf):
-        code = main([
-            "message-template",
-            "nego",
-            "--title", "맥북 프로 14인치",
-            "--price", "180만원",
-            "--json",
-        ])
+        code = main(
+            [
+                "message-template",
+                "nego",
+                "--title",
+                "맥북 프로 14인치",
+                "--price",
+                "180만원",
+                "--json",
+            ]
+        )
     assert code == 0
     data = json.loads(buf.getvalue())
     assert data["kind"] == "used-market-seller-message"
@@ -71,11 +75,13 @@ def test_ensure_utf8_stdout_allows_emoji():
 def test_cli_message_template_list():
     buf = io.StringIO()
     with patch("sys.stdout", buf):
-        code = main([
-            "message-template",
-            "--list",
-            "--json",
-        ])
+        code = main(
+            [
+                "message-template",
+                "--list",
+                "--json",
+            ]
+        )
     assert code == 0
     data = json.loads(buf.getvalue())
     assert data["kind"] == "used-market-message-templates"

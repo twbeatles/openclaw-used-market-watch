@@ -31,7 +31,9 @@ def main() -> int:
         zf.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2))
         for path in sorted(SKILL_DIR.rglob("*")):
             if should_include(path):
-                zf.write(path, arcname=str(path.relative_to(SKILL_DIR)).replace('\\', '/'))
+                zf.write(
+                    path, arcname=str(path.relative_to(SKILL_DIR)).replace("\\", "/")
+                )
     print(str(out_path))
     return 0
 

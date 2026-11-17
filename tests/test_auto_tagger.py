@@ -13,12 +13,12 @@ def test_auto_tag_basic():
     title = "아이폰 15 프로 128G A급 풀박스 급처 네고가능"
     tags = auto_tag(title)
     names = auto_tag_names(title)
-    
+
     assert "✨ A급" in tags
     assert "📦 풀박스" in tags
     assert "🔥 급처" in tags
     assert "💬 네고가능" in tags
-    
+
     assert "A급" in names
     assert "풀박스" in names
     assert "급처" in names
@@ -39,7 +39,9 @@ def test_auto_tag_all_categories():
     }
     for expected_name, sample_text in samples.items():
         matched = tagger.analyze_names(sample_text)
-        assert expected_name in matched, f"Expected {expected_name} in {matched} for '{sample_text}'"
+        assert expected_name in matched, (
+            f"Expected {expected_name} in {matched} for '{sample_text}'"
+        )
 
 
 def test_auto_tag_empty():

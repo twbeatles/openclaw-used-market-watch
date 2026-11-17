@@ -16,7 +16,10 @@ from market_client import (
 
 def test_clean_title_strips_naver_noise():
     assert _clean_title("아이폰 17 프로 새 창 열림") == "아이폰 17 프로"
-    assert _clean_title("아이폰17프로맥스 SSS급 실버 팝니다 새 창 열림") == "아이폰17프로맥스 SSS급 실버 팝니다"
+    assert (
+        _clean_title("아이폰17프로맥스 SSS급 실버 팝니다 새 창 열림")
+        == "아이폰17프로맥스 SSS급 실버 팝니다"
+    )
     assert _clean_title("A  새창열림  B") == "A B"
     assert _clean_title("깨끗한 아이폰") == "깨끗한 아이폰"
 

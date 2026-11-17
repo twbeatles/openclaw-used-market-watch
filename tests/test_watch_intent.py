@@ -7,7 +7,9 @@ from watch_intent import build_integration_bundle, parse_watch_request
 
 
 def test_parse_watch_request_for_new_only():
-    data = parse_watch_request('"아이폰 신규" 아이폰 15 프로 120만원 이하 당근 번장 신규만 감시 추가')
+    data = parse_watch_request(
+        '"아이폰 신규" 아이폰 15 프로 120만원 이하 당근 번장 신규만 감시 추가'
+    )
     assert data["name"] == "아이폰 신규"
     assert data["notify_on_new"] is True
     assert data["notify_on_price_drop"] is False
@@ -36,7 +38,7 @@ def test_parse_watch_request_for_hourly_new_watch():
         "label": "1시간마다",
         "cron": "0 */1 * * *",
     }
-    assert data["plan_hints"]["recommended_command"].endswith('--alerts-only --json')
+    assert data["plan_hints"]["recommended_command"].endswith("--alerts-only --json")
 
 
 def test_parse_watch_request_for_price_drop_alert():
@@ -57,16 +59,18 @@ def test_parse_watch_request_for_daily_briefing():
         "label": "매일 08:00",
         "cron": "0 8 * * *",
     }
-    assert data["plan_hints"]["recommended_command"].endswith('--json')
-    assert '--alerts-only' not in data["plan_hints"]["recommended_command"]
+    assert data["plan_hints"]["recommended_command"].endswith("--json")
+    assert "--alerts-only" not in data["plan_hints"]["recommended_command"]
 
 
 def test_build_integration_bundle_for_hourly_new_listing_watch():
     bundle = build_integration_bundle("아이폰 15 프로 신규 매물만 1시간마다 감시해줘")
     assert bundle["kind"] == "used-market-integration-plan"
     assert bundle["parsed_plan"]["schedule"]["cron"] == "0 */1 * * *"
-    assert bundle["persist"]["command"].startswith("python skills/used-market-watch/scripts/used_market_watch.py watch-upsert")
-    assert bundle["execution"]["recommended_command"].endswith('--alerts-only --json')
+    assert bundle["persist"]["command"].startswith(
+        "python skills/used-market-watch/scripts/used_market_watch.py watch-upsert"
+    )
+    assert bundle["execution"]["recommended_command"].endswith("--alerts-only --json")
     assert bundle["execution"]["cron_payload"]["expr"] == "0 */1 * * *"
     assert bundle["execution"]["system_event"]["type"] == "used-market-watch-check"
     assert "설정하면 됩니다" in bundle["user_confirmation"]

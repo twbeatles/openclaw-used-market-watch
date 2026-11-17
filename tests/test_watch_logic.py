@@ -44,11 +44,13 @@ def test_make_alert_has_previous_fields():
 
 
 def test_event_counts_groups_by_type():
-    counts = _event_counts([
-        {"event_type": "new_listing"},
-        {"event_type": "price_drop"},
-        {"event_type": "new_listing"},
-    ])
+    counts = _event_counts(
+        [
+            {"event_type": "new_listing"},
+            {"event_type": "price_drop"},
+            {"event_type": "new_listing"},
+        ]
+    )
     assert counts == {"new_listing": 2, "price_drop": 1}
 
 
@@ -92,8 +94,17 @@ def test_render_watch_plan_includes_schedule_and_cron_hint():
                 "enabled": True,
                 "limit": 12,
                 "delivery_mode": "briefing",
-                "schedule": {"kind": "daily", "hour": 8, "minute": 0, "label": "매일 08:00", "cron": "0 8 * * *"},
-                "plan_hints": {"recommended_command": 'python skills/used-market-watch/scripts/used_market_watch.py watch-check "플스5 감시" --json', "cron_example": '0 8 * * * python skills/used-market-watch/scripts/used_market_watch.py watch-check "플스5 감시" --json'},
+                "schedule": {
+                    "kind": "daily",
+                    "hour": 8,
+                    "minute": 0,
+                    "label": "매일 08:00",
+                    "cron": "0 8 * * *",
+                },
+                "plan_hints": {
+                    "recommended_command": 'python skills/used-market-watch/scripts/used_market_watch.py watch-check "플스5 감시" --json',
+                    "cron_example": '0 8 * * * python skills/used-market-watch/scripts/used_market_watch.py watch-check "플스5 감시" --json',
+                },
             },
             "intent": {"markets": ["danggeun", "bunjang"]},
         }
@@ -105,10 +116,12 @@ def test_render_watch_plan_includes_schedule_and_cron_hint():
 
 
 def test_tag_counts_groups_all_tags():
-    assert _tag_counts([
-        {"tags": ["급처", "택포"]},
-        {"tags": ["급처"]},
-    ]) == {"급처": 2, "택포": 1}
+    assert _tag_counts(
+        [
+            {"tags": ["급처", "택포"]},
+            {"tags": ["급처"]},
+        ]
+    ) == {"급처": 2, "택포": 1}
 
 
 def test_render_integration_plan_includes_save_and_cron_details():
@@ -121,13 +134,24 @@ def test_render_integration_plan_includes_save_and_cron_details():
                 "notify_on_new": True,
                 "notify_on_price_drop": False,
                 "delivery_mode": "alert",
-                "schedule": {"kind": "interval", "every_hours": 1, "label": "1시간마다", "cron": "0 */1 * * *"},
+                "schedule": {
+                    "kind": "interval",
+                    "every_hours": 1,
+                    "label": "1시간마다",
+                    "cron": "0 */1 * * *",
+                },
             },
-            "persist": {"command": 'python skills/used-market-watch/scripts/used_market_watch.py watch-upsert "아이폰 15 프로 신규 매물만 1시간마다 감시해줘"'},
+            "persist": {
+                "command": 'python skills/used-market-watch/scripts/used_market_watch.py watch-upsert "아이폰 15 프로 신규 매물만 1시간마다 감시해줘"'
+            },
             "execution": {
                 "recommended_command": 'python skills/used-market-watch/scripts/used_market_watch.py watch-check "아이폰 15 프로 감시" --alerts-only --json',
                 "cron_payload": {"expr": "0 */1 * * *"},
-                "system_event": {"type": "used-market-watch-check", "rule_name": "아이폰 15 프로 감시", "delivery_mode": "alert"},
+                "system_event": {
+                    "type": "used-market-watch-check",
+                    "rule_name": "아이폰 15 프로 감시",
+                    "delivery_mode": "alert",
+                },
             },
             "operator_summary": "운영 요약",
             "user_confirmation": "확인 문구",

@@ -47,7 +47,11 @@ def _ensure_utf8_stdout() -> None:
 
 
 def _blocked_seller_set(config: dict[str, Any]) -> set[str]:
-    return {str(x).strip().lower() for x in (config.get("blocked_sellers") or []) if str(x).strip()}
+    return {
+        str(x).strip().lower()
+        for x in (config.get("blocked_sellers") or [])
+        if str(x).strip()
+    }
 
 
 def _is_blocked_seller(item: dict[str, Any], blocked_sellers: set[str]) -> bool:
@@ -127,8 +131,17 @@ def _event_counts(rows: list[dict[str, Any]]) -> dict[str, int]:
 def run_search(query: str, *, limit: int, as_json: bool) -> int:
     intent = parse_search_intent(query, limit=limit)
     items = [item.to_dict() for item in search_markets(intent)]
-    payload = {"kind": "used-market-search", "intent": intent.to_dict(), "summary": _summarize(items), "items": items}
-    print(json.dumps(payload, ensure_ascii=False, indent=2) if as_json else render_search_text(payload))
+    payload = {
+        "kind": "used-market-search",
+        "intent": intent.to_dict(),
+        "summary": _summarize(items),
+        "items": items,
+    }
+    print(
+        json.dumps(payload, ensure_ascii=False, indent=2)
+        if as_json
+        else render_search_text(payload)
+    )
     return 0
 
 
@@ -144,8 +157,16 @@ def cmd_search(args: argparse.Namespace) -> int:
 
 def cmd_watch_plan(args: argparse.Namespace) -> int:
     plan = parse_watch_request(args.request, default_limit=args.limit)
-    payload = {"kind": "used-market-watch-plan", "rule": {k: v for k, v in plan.items() if k != "intent"}, "intent": plan["intent"]}
-    print(json.dumps(payload, ensure_ascii=False, indent=2) if args.json else render_watch_plan(payload))
+    payload = {
+        "kind": "used-market-watch-plan",
+        "rule": {k: v for k, v in plan.items() if k != "intent"},
+        "intent": plan["intent"],
+    }
+    print(
+        json.dumps(payload, ensure_ascii=False, indent=2)
+        if args.json
+        else render_watch_plan(payload)
+    )
     return 0
 
 
@@ -162,7 +183,11 @@ def cmd_watch_add(args: argparse.Namespace) -> int:
     )
     state["rules"].append(rule)
     save_state(state)
-    print(json.dumps({"saved": True, "rule": rule}, ensure_ascii=False, indent=2) if args.json else f"등록 완료: {rule['name']} -> {rule['query']}")
+    print(
+        json.dumps({"saved": True, "rule": rule}, ensure_ascii=False, indent=2)
+        if args.json
+        else f"등록 완료: {rule['name']} -> {rule['query']}"
+    )
     return 0
 
 
@@ -171,7 +196,12 @@ def cmd_watch_upsert(args: argparse.Namespace) -> int:
     plan = parse_watch_request(args.request, default_limit=args.limit)
     rule, created = upsert_rule(state, plan)
     save_state(state)
-    payload = {"saved": True, "created": created, "rule": rule, "intent": plan["intent"]}
+    payload = {
+        "saved": True,
+        "created": created,
+        "rule": rule,
+        "intent": plan["intent"],
+    }
     if args.json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
@@ -190,7 +220,11 @@ def cmd_integration_plan(args: argparse.Namespace) -> int:
         bundle["persist"]["saved"] = True
         bundle["persist"]["created"] = created
         bundle["persist"]["rule"] = rule
-    print(json.dumps(bundle, ensure_ascii=False, indent=2) if args.json else render_integration_plan(bundle))
+    print(
+        json.dumps(bundle, ensure_ascii=False, indent=2)
+        if args.json
+        else render_integration_plan(bundle)
+    )
     return 0
 
 
@@ -205,7 +239,11 @@ def cmd_watch_list(args: argparse.Namespace) -> int:
 
 def cmd_config_show(args: argparse.Namespace) -> int:
     config = load_config()
-    print(json.dumps(config, ensure_ascii=False, indent=2) if args.json else json.dumps(config, ensure_ascii=False))
+    print(
+        json.dumps(config, ensure_ascii=False, indent=2)
+        if args.json
+        else json.dumps(config, ensure_ascii=False)
+    )
     return 0
 
 
@@ -217,17 +255,33 @@ def cmd_block_seller_add(args: argparse.Namespace) -> int:
         blocked.append(seller)
     config["blocked_sellers"] = blocked
     save_config(config)
-    print(json.dumps({"updated": True, "blocked_sellers": blocked}, ensure_ascii=False, indent=2) if args.json else f"판매자 차단 추가: {seller}")
+    print(
+        json.dumps(
+            {"updated": True, "blocked_sellers": blocked}, ensure_ascii=False, indent=2
+        )
+        if args.json
+        else f"판매자 차단 추가: {seller}"
+    )
     return 0
 
 
 def cmd_block_seller_remove(args: argparse.Namespace) -> int:
     config = load_config()
     seller = str(args.seller).strip().lower()
-    blocked = [x for x in (config.get("blocked_sellers") or []) if str(x).strip().lower() != seller]
+    blocked = [
+        x
+        for x in (config.get("blocked_sellers") or [])
+        if str(x).strip().lower() != seller
+    ]
     config["blocked_sellers"] = blocked
     save_config(config)
-    print(json.dumps({"updated": True, "blocked_sellers": blocked}, ensure_ascii=False, indent=2) if args.json else f"판매자 차단 해제: {args.seller}")
+    print(
+        json.dumps(
+            {"updated": True, "blocked_sellers": blocked}, ensure_ascii=False, indent=2
+        )
+        if args.json
+        else f"판매자 차단 해제: {args.seller}"
+    )
     return 0
 
 
@@ -239,11 +293,20 @@ def cmd_quiet_hours_set(args: argparse.Namespace) -> int:
         "end_hour": int(args.end_hour),
     }
     save_config(config)
-    print(json.dumps(config["notification_window"], ensure_ascii=False, indent=2) if args.json else f"quiet hours 설정: {args.start_hour:02d}-{args.end_hour:02d} / {'비활성' if args.disable else '활성'}")
+    print(
+        json.dumps(config["notification_window"], ensure_ascii=False, indent=2)
+        if args.json
+        else f"quiet hours 설정: {args.start_hour:02d}-{args.end_hour:02d} / {'비활성' if args.disable else '활성'}"
+    )
     return 0
 
 
-def _make_alert(rule: dict[str, Any], item: dict[str, Any], event_type: str, previous: dict[str, Any] | None) -> dict[str, Any]:
+def _make_alert(
+    rule: dict[str, Any],
+    item: dict[str, Any],
+    event_type: str,
+    previous: dict[str, Any] | None,
+) -> dict[str, Any]:
     return {
         "event_type": event_type,
         "rule_id": rule["id"],
@@ -269,7 +332,9 @@ def _last_seen_key(rule: dict[str, Any], article_key: str) -> str:
     return f"{rule['id']}::{article_key}"
 
 
-def _legacy_last_seen_row(last_seen: dict[str, Any], article_key: str) -> dict[str, Any] | None:
+def _legacy_last_seen_row(
+    last_seen: dict[str, Any], article_key: str
+) -> dict[str, Any] | None:
     row = last_seen.get(article_key)
     if isinstance(row, dict) and "_by_rule" in row:
         by_rule = row.get("_by_rule") or {}
@@ -283,7 +348,9 @@ def _legacy_last_seen_row(last_seen: dict[str, Any], article_key: str) -> dict[s
     return row if isinstance(row, dict) and "price_numeric" in row else None
 
 
-def _get_previous_seen(last_seen: dict[str, Any], rule: dict[str, Any], article_key: str) -> dict[str, Any] | None:
+def _get_previous_seen(
+    last_seen: dict[str, Any], rule: dict[str, Any], article_key: str
+) -> dict[str, Any] | None:
     scoped_key = _last_seen_key(rule, article_key)
     scoped = last_seen.get(scoped_key)
     if isinstance(scoped, dict):
@@ -295,7 +362,12 @@ def _get_previous_seen(last_seen: dict[str, Any], rule: dict[str, Any], article_
     return _legacy_last_seen_row(last_seen, article_key)
 
 
-def _store_last_seen(last_seen: dict[str, Any], rule: dict[str, Any], item: dict[str, Any], checked_at: int) -> None:
+def _store_last_seen(
+    last_seen: dict[str, Any],
+    rule: dict[str, Any],
+    item: dict[str, Any],
+    checked_at: int,
+) -> None:
     payload = {
         "rule_id": rule["id"],
         "price_text": item.get("price_text"),
@@ -310,7 +382,11 @@ def _store_last_seen(last_seen: dict[str, Any], rule: dict[str, Any], item: dict
     }
     last_seen[_last_seen_key(rule, item["article_key"])] = payload
     row = last_seen.get(item["article_key"])
-    by_rule = dict(row.get("_by_rule") or {}) if isinstance(row, dict) and "_by_rule" in row else {}
+    by_rule = (
+        dict(row.get("_by_rule") or {})
+        if isinstance(row, dict) and "_by_rule" in row
+        else {}
+    )
     by_rule[rule["id"]] = payload
     last_seen[item["article_key"]] = {
         "_latest_rule_id": rule["id"],
@@ -344,7 +420,11 @@ def cmd_watch_check(args: argparse.Namespace) -> int:
     config = state.get("config") or {}
     rules = state.get("rules") or []
     if args.name_or_id:
-        rules = [r for r in rules if r["id"] == args.name_or_id or r["name"] == args.name_or_id]
+        rules = [
+            r
+            for r in rules
+            if r["id"] == args.name_or_id or r["name"] == args.name_or_id
+        ]
     alerts: list[dict[str, Any]] = []
     last_seen = state.setdefault("last_seen", {})
     new_events = []
@@ -354,7 +434,19 @@ def cmd_watch_check(args: argparse.Namespace) -> int:
     blocked_sellers = _blocked_seller_set(config)
     for rule in rules:
         if not rule.get("enabled", True):
-            alerts.append({"rule": rule, "matched_count": 0, "matched": [], "snapshot": {"count": 0, "items": [], "summary": {"total": 0, "by_market": {}}}, "skipped": True})
+            alerts.append(
+                {
+                    "rule": rule,
+                    "matched_count": 0,
+                    "matched": [],
+                    "snapshot": {
+                        "count": 0,
+                        "items": [],
+                        "summary": {"total": 0, "by_market": {}},
+                    },
+                    "skipped": True,
+                }
+            )
             continue
         intent = parse_search_intent(rule["query"], limit=int(rule.get("limit") or 12))
         if rule.get("min_price"):
@@ -362,15 +454,25 @@ def cmd_watch_check(args: argparse.Namespace) -> int:
         if rule.get("max_price"):
             intent.max_price = rule["max_price"]
         items = _dedupe_watch_items([item.to_dict() for item in search_markets(intent)])
-        items = [item for item in items if not _is_blocked_seller(item, blocked_sellers)]
+        items = [
+            item for item in items if not _is_blocked_seller(item, blocked_sellers)
+        ]
         matched = []
         rule_suppressed_count = 0
-        known = {row.get('dedupe_key') for row in state.get('events', [])[-500:]}
-        is_baseline_run = bool(config.get("first_run_skip_notifications", True) and not rule.get("baseline_established_at"))
+        known = {row.get("dedupe_key") for row in state.get("events", [])[-500:]}
+        is_baseline_run = bool(
+            config.get("first_run_skip_notifications", True)
+            and not rule.get("baseline_established_at")
+        )
         for item in items:
             prev = _get_previous_seen(last_seen, rule, item["article_key"])
             is_new = prev is None
-            is_price_drop = bool(prev and prev.get("price_numeric") and item.get("price_numeric") and item["price_numeric"] < prev["price_numeric"])
+            is_price_drop = bool(
+                prev
+                and prev.get("price_numeric")
+                and item.get("price_numeric")
+                and item["price_numeric"] < prev["price_numeric"]
+            )
             event_type = None
             if is_new and rule.get("notify_on_new"):
                 event_type = "new_listing"
@@ -393,21 +495,37 @@ def cmd_watch_check(args: argparse.Namespace) -> int:
             _store_last_seen(last_seen, rule, item, checked_at)
         if is_baseline_run:
             rule["baseline_established_at"] = checked_at
-        rule["last_snapshot"] = {"checked_at": checked_at, "summary": _summarize(items), "tag_counts": _tag_counts(items), "sample_items": items[:5]}
+        rule["last_snapshot"] = {
+            "checked_at": checked_at,
+            "summary": _summarize(items),
+            "tag_counts": _tag_counts(items),
+            "sample_items": items[:5],
+        }
         suppressed_count += rule_suppressed_count
-        alerts.append({
-            "rule": rule,
-            "matched_count": len(matched),
-            "matched": matched,
-            "suppressed_count": rule_suppressed_count,
-            "snapshot": {"count": len(items), "items": items[:5], "summary": _summarize(items), "tag_counts": _tag_counts(items)},
-        })
+        alerts.append(
+            {
+                "rule": rule,
+                "matched_count": len(matched),
+                "matched": matched,
+                "suppressed_count": rule_suppressed_count,
+                "snapshot": {
+                    "count": len(items),
+                    "items": items[:5],
+                    "summary": _summarize(items),
+                    "tag_counts": _tag_counts(items),
+                },
+            }
+        )
     _compact_last_seen(last_seen)
     state["last_checked_at"] = checked_at
     state["events"] = (state.get("events") or []) + new_events
     state["events"] = state["events"][-1000:]
     save_state(state)
-    visible_alerts = [row for row in alerts if row["matched_count"] > 0] if args.alerts_only else alerts
+    visible_alerts = (
+        [row for row in alerts if row["matched_count"] > 0]
+        if args.alerts_only
+        else alerts
+    )
     payload = {
         "kind": "used-market-watch-check",
         "checked_at": checked_at,
@@ -420,7 +538,11 @@ def cmd_watch_check(args: argparse.Namespace) -> int:
             "suppressed_count": suppressed_count,
         },
     }
-    print(json.dumps(payload, ensure_ascii=False, indent=2) if args.json else render_watch_preview(payload))
+    print(
+        json.dumps(payload, ensure_ascii=False, indent=2)
+        if args.json
+        else render_watch_preview(payload)
+    )
     return 0
 
 
@@ -430,10 +552,23 @@ def cmd_watch_events(args: argparse.Namespace) -> int:
     if args.name_or_id:
         rule = find_rule(state, args.name_or_id)
         target_rule_id = rule.get("id") if rule else args.name_or_id
-        events = [row for row in events if row.get("rule_id") == target_rule_id or row.get("rule_name") == args.name_or_id]
-    events = events[-args.limit:]
-    payload = {"kind": "used-market-watch-events", "count": len(events), "events": events}
-    print(json.dumps(payload, ensure_ascii=False, indent=2) if args.json else render_watch_events(payload))
+        events = [
+            row
+            for row in events
+            if row.get("rule_id") == target_rule_id
+            or row.get("rule_name") == args.name_or_id
+        ]
+    events = events[-args.limit :]
+    payload = {
+        "kind": "used-market-watch-events",
+        "count": len(events),
+        "events": events,
+    }
+    print(
+        json.dumps(payload, ensure_ascii=False, indent=2)
+        if args.json
+        else render_watch_events(payload)
+    )
     return 0
 
 
@@ -443,7 +578,11 @@ def cmd_watch_enable(args: argparse.Namespace) -> int:
     if not rule:
         raise ValueError("해당 watch rule을 찾을 수 없습니다.")
     save_state(state)
-    print(json.dumps({"updated": True, "rule": rule}, ensure_ascii=False, indent=2) if args.json else f"활성화 완료: {rule['name']}")
+    print(
+        json.dumps({"updated": True, "rule": rule}, ensure_ascii=False, indent=2)
+        if args.json
+        else f"활성화 완료: {rule['name']}"
+    )
     return 0
 
 
@@ -453,7 +592,11 @@ def cmd_watch_disable(args: argparse.Namespace) -> int:
     if not rule:
         raise ValueError("해당 watch rule을 찾을 수 없습니다.")
     save_state(state)
-    print(json.dumps({"updated": True, "rule": rule}, ensure_ascii=False, indent=2) if args.json else f"비활성화 완료: {rule['name']}")
+    print(
+        json.dumps({"updated": True, "rule": rule}, ensure_ascii=False, indent=2)
+        if args.json
+        else f"비활성화 완료: {rule['name']}"
+    )
     return 0
 
 
@@ -463,7 +606,11 @@ def cmd_watch_remove(args: argparse.Namespace) -> int:
     if not rule:
         raise ValueError("해당 watch rule을 찾을 수 없습니다.")
     save_state(state)
-    print(json.dumps({"removed": True, "rule": rule}, ensure_ascii=False, indent=2) if args.json else f"삭제 완료: {rule['name']}")
+    print(
+        json.dumps({"removed": True, "rule": rule}, ensure_ascii=False, indent=2)
+        if args.json
+        else f"삭제 완료: {rule['name']}"
+    )
     return 0
 
 
@@ -522,13 +669,23 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     x = sub.add_parser("message-template")
-    x.add_argument("template", nargs="?", default="default", help="템플릿 ID (기본: default, nego, direct, condition, package, danggeun, bunjang 등)")
+    x.add_argument(
+        "template",
+        nargs="?",
+        default="default",
+        help="템플릿 ID (기본: default, nego, direct, condition, package, danggeun, bunjang 등)",
+    )
     x.add_argument("--title", help="상품명")
     x.add_argument("--price", help="가격 (예: 100만원)")
     x.add_argument("--location", help="지역 (예: 잠실, 역삼동)")
     x.add_argument("--seller", help="판매자명")
     x.add_argument("--target-price", help="희망 목표가")
-    x.add_argument("--market", choices=["all", "danggeun", "bunjang", "joonggonara"], default="all", help="플랫폼 필터")
+    x.add_argument(
+        "--market",
+        choices=["all", "danggeun", "bunjang", "joonggonara"],
+        default="all",
+        help="플랫폼 필터",
+    )
     x.add_argument("--list", action="store_true", help="사용 가능한 템플릿 목록 출력")
     x.add_argument("--json", action="store_true")
     x.set_defaults(func=cmd_message_template)
