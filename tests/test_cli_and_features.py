@@ -9,7 +9,7 @@ from unittest.mock import patch
 # Add scripts directory to path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from output_utils import _format_price_change
+from output_utils import _format_price_change, render_search_text
 from used_market_watch import _ensure_utf8_stdout, _summarize, main
 
 
@@ -70,6 +70,16 @@ def test_ensure_utf8_stdout_allows_emoji():
         print(json.dumps({"tags": ["📦 풀박스"]}, ensure_ascii=False))
         wrapper.flush()
     assert "풀박스" in buf.getvalue().decode("utf-8")
+
+
+def test_render_search_text_unknown_market_falls_back_to_code():
+    payload = {
+        "intent": {"keyword": "맥북", "markets": ["unknown-mart"]},
+        "items": [],
+        "summary": {"total": 0},
+    }
+    text = render_search_text(payload)
+    assert "unknown-mart" in text
 
 
 def test_cli_message_template_list():

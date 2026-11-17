@@ -331,7 +331,9 @@ async def _search_one_market(
     return []
 
 
-async def _safe_collect(page, market: str, intent: SearchIntent) -> list[ListingItem]:
+async def _safe_collect(page, market: str, intent: SearchIntent | None) -> list[ListingItem]:
+    if page is None or intent is None:
+        return []
     try:
         return await _search_one_market(page, market, intent)
     except Exception:

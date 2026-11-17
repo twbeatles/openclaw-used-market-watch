@@ -142,18 +142,16 @@ def test_watch_check_keeps_same_listing_scoped_per_rule_and_emits_price_drop_on_
     assert '"price_drop"' in second
     assert state["events"][-1]["rule_id"] == "rule-drop"
 
-    assert (
-        umw._get_previous_seen(state["last_seen"], state["rules"][0], "danggeun:1")[
-            "price_numeric"
-        ]
-        == 1000000
+    prev_new = umw._get_previous_seen(
+        state["last_seen"], state["rules"][0], "danggeun:1"
     )
-    assert (
-        umw._get_previous_seen(state["last_seen"], state["rules"][1], "danggeun:1")[
-            "price_numeric"
-        ]
-        == 900000
+    assert prev_new is not None
+    assert prev_new["price_numeric"] == 1000000
+    prev_drop = umw._get_previous_seen(
+        state["last_seen"], state["rules"][1], "danggeun:1"
     )
+    assert prev_drop is not None
+    assert prev_drop["price_numeric"] == 900000
     assert len(saved_states) == 2
 
 

@@ -108,8 +108,10 @@ class AutoTagger:
 _default_tagger = AutoTagger()
 
 
-def auto_tag(text: str) -> list[str]:
+def auto_tag(text: str | None) -> list[str]:
     """Convenience function returning formatted tag display strings."""
+    if not text:
+        return []
     return _default_tagger.analyze(text)
 
 

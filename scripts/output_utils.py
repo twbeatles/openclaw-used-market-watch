@@ -41,7 +41,7 @@ def render_search_text(payload: dict[str, Any]) -> str:
     filters = []
     if intent.get("markets"):
         filters.append(
-            "마켓=" + ", ".join(MARKET_LABELS.get(m, m) for m in intent["markets"])
+            "마켓=" + ", ".join(MARKET_LABELS.get(m, m) or m for m in intent["markets"])
         )
     if intent.get("location"):
         filters.append(f"지역={intent['location']}")
@@ -164,7 +164,8 @@ def render_watch_plan(payload: dict[str, Any]) -> str:
         lines.append(f"- cron: {schedule['cron']}")
     if intent.get("markets"):
         lines.append(
-            "- 마켓: " + ", ".join(MARKET_LABELS.get(m, m) for m in intent["markets"])
+            "- 마켓: "
+            + ", ".join(MARKET_LABELS.get(m, m) or m for m in intent["markets"])
         )
     if intent.get("location"):
         lines.append(f"- 지역: {intent['location']}")
